@@ -128,7 +128,7 @@ class InatBox : MainAPI() {
     }
 
     override suspend fun loadLinks(data: String, isCasting: Boolean, subtitleCallback: (SubtitleFile) -> Unit, callback: (ExtractorLink) -> Unit): Boolean {
-        Log.d("InatBox", "data: $data")
+        Log.d("InatBox", "loadLinks uzunluk=${data.length} » ${data.take(300)}")
         return try {
             if (data.startsWith("[")) {
                 val chContentJsonArray = JSONArray(data)
@@ -399,6 +399,7 @@ class InatBox : MainAPI() {
         val basliklar = basliklariOku(ch)
         val ayar      = ilkNesne(ch.chReg)
         val regex1    = ayar?.optString("Regex1")
+        Log.d("InatBox", "kayıt » ${ch.chName} tip=${ch.chType} adres=${ch.chUrl.substringBefore("?").take(90)} başlık=${basliklar.keys} regex=${!regex1.isNullOrBlank() && regex1 != "null"}")
 
         val adres: String? = when {
             tip.startsWith("tekli_regex_lb_sh") -> lbIleCoz(ch.chUrl, basliklar, ayar)

@@ -39,11 +39,18 @@ class NeoTeshis : MainAPI() {
         private val raporlar = ConcurrentHashMap<String, String>()
 
         private val EKLENTILER = listOf(
-            "SetFilmIzle", "RecTV", "FullHDFilm", "DiziKorea", "SelcukFlix",
+            "SetFilmIzle", "RecTV", "InatBox", "FullHDFilm", "DiziKorea", "SelcukFlix",
             "DiziPalGuncel", "HDFilmCehennemi", "FilmMakinesi", "FullHDFilmizlesene"
         )
 
-        // InatBox alanları bilerek yok (Cloudflare IP yasağı riski)
+        // Canlı yayınla başlayan eklentilerde film kategorisi denenir (adı eşleşen ilk kategori)
+        private val TERCIHLI_KATEGORI = mapOf(
+            "RecTV"   to listOf("Son Filmler", "Son Diziler"),
+            "InatBox" to listOf("Yerli Filmler", "Netflix", "Yabancı Diziler", "Yerli Diziler")
+        )
+
+        // InatBox alanlarına ham istek bilerek atılmaz (Cloudflare IP yasağı riski); InatBox yalnızca
+        // eklentinin kendi akışıyla (uygulamadaki normal kullanımla aynı istekler) sınanır.
         // Kök sayfası tarayıcıya da 403 veren oynatıcı sunucuları (setplay, dplayer82, pichive) burada yok;
         // onlar eklenti testlerindeki gerçek bağlantı zinciriyle sınanıyor.
         private val SUNUCULAR = listOf(
@@ -59,6 +66,7 @@ class NeoTeshis : MainAPI() {
         private val ETIKET_HARITASI = mapOf(
             "SetFilmIzle"        to listOf("/STF", "NeO_StfKopru"),
             "RecTV"              to listOf("/RCTV", "RecTV"),
+            "InatBox"            to listOf("/InatBox", "InatBox"),
             "FullHDFilm"         to listOf("/FHDF", "NeO_FirePlayer"),
             "DiziKorea"          to listOf("/DZK", "NeO_VidMoly"),
             "SelcukFlix"         to listOf("/SCF", "NeO_ContentX", "pichive"),
@@ -190,8 +198,9 @@ class NeoTeshis : MainAPI() {
         val baslangicZamani = Date()
         val adimlar = StringBuilder()
 
-        // 1) Ana sayfa (ilk kategori)
-        val kat = api.mainPage.firstOrNull()
+        // 1) Ana sayfa (tercihli film kategorisi, yoksa ilk kategori)
+        val kat = TERCIHLI_KATEGORI[ad].orEmpty().firstNotNullOfOrNull { t -> api.mainPage.firstOrNull { it.name == t } }
+            ?: api.mainPage.firstOrNull()
         var hedef: SearchResponse? = null
         if (kat != null) {
             val r = runCatching { withTimeout(30_000) { api.getMainPage(1, MainPageRequest(kat.name, kat.data, kat.horizontalImages)) } }
@@ -213,7 +222,7 @@ class NeoTeshis : MainAPI() {
                 is LiveStreamLoadResponse -> yy.dataUrl
                 else                      -> null
             }
-            adimlar.append("2) Ayrıntı '${secilen.name.take(40)}': ${yy?.type ?: "YOK"}, veri=${veri?.take(90) ?: "YOK"}")
+            adimlar.append("2) Ayrıntı '${secilen.name.take(40)}': ${yy?.type ?: "YOK"}, veri (${veri?.length ?: 0} krk)=${veri?.take(160) ?: "YOK"}")
                 .append(y.exceptionOrNull()?.let { "\n   ${hataMetni(it)}" } ?: "").append('\n')
         }
 
