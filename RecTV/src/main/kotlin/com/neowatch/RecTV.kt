@@ -3,6 +3,8 @@ package com.neowatch
 import android.util.Log
 import com.lagradost.cloudstream3.*
 import com.lagradost.cloudstream3.utils.*
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import okhttp3.Interceptor
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.RequestBody.Companion.toRequestBody
@@ -44,9 +46,16 @@ class RecTV : MainAPI() {
         private const val FIREBASE_URL     = "https://firebaseremoteconfig.googleapis.com/v1/projects/791583031279/namespaces/firebase:fetch"
         private const val FIREBASE_KEY     = "AIzaSyBbhpzG8Ecohu9yArfCO5tF13BQLhjLahc"
         private const val FIREBASE_PACKAGE = "com.rectv.shot"
+
+        // 30 Kasım 2026: üçü de aynı API'yi veriyor (fastly_api sertifika hatası verdiği için yok)
+        private val YEDEK_ADRESLER = listOf("https://a.psrectv80.xyz", "https://a.prectv70.lol", "https://m.prectv72.lol")
     }
 
-    @Volatile private var apiTabani: String? = null
+    // ? API adresleri: Firebase (api_url, rectv_api_url_enc, rectv_domains_enc) + yedekler.
+    // ? Bir adres zaman aşımına uğrar ya da JSON dışı yanıt verirse sıradaki denenir; çalışan adres hatırlanır.
+    @Volatile private var adaylar: List<String>? = null
+    @Volatile private var calisan: String? = null
+    private val adayKilidi = Mutex()
 
     override val mainPage = mainPageOf(
         "/api/channel/by/filtres/0/0/SAYFA/"      to "Canlı",
@@ -65,37 +74,49 @@ class RecTV : MainAPI() {
         "/api/movie/by/filtres/5/created/SAYFA/"  to "Romantik"
     )
 
-    // ? API adresi (Firebase Remote Config → api_url)
-    private suspend fun apiAdresi(): String {
-        apiTabani?.let { return it }
+    private suspend fun apiAdaylari(): List<String> {
+        adaylar?.let { return it }
+        return adayKilidi.withLock {
+            adaylar?.let { return@withLock it }
+            val liste = mutableListOf<String>()
+            runCatching {
+                val govde = JSONObject()
+                    .put("appBuild", "81")
+                    .put("appInstanceId", "evON8ZdeSr-0wUYxf0qs68")
+                    .put("appId", "1:791583031279:android:1")
+                    .toString()
 
-        val bulunan = runCatching {
-            val govde = JSONObject()
-                .put("appBuild", "81")
-                .put("appInstanceId", "evON8ZdeSr-0wUYxf0qs68")
-                .put("appId", "1:791583031279:android:1")
-                .toString()
+                val yanit = app.post(
+                    FIREBASE_URL,
+                    headers     = mapOf(
+                        "X-Goog-Api-Key"    to FIREBASE_KEY,
+                        "X-Android-Package" to FIREBASE_PACKAGE,
+                        "User-Agent"        to "Dalvik/2.1.0 (Linux; U; Android 12)"
+                    ),
+                    requestBody = govde.toRequestBody("application/json; charset=utf-8".toMediaType()),
+                    timeout     = 15L
+                ).text
 
-            val yanit = app.post(
-                FIREBASE_URL,
-                headers     = mapOf(
-                    "X-Goog-Api-Key"    to FIREBASE_KEY,
-                    "X-Android-Package" to FIREBASE_PACKAGE,
-                    "User-Agent"        to "Dalvik/2.1.0 (Linux; U; Android 12)"
-                ),
-                requestBody = govde.toRequestBody("application/json; charset=utf-8".toMediaType())
-            ).text
+                val g = JSONObject(yanit).optJSONObject("entries") ?: return@runCatching
+                for (anahtar in listOf("api_url", "api_url_son", "api_url_1")) tabanYap(g.optString(anahtar))?.let { liste.add(it) }
+                g.dize("rectv_api_url_enc")?.let { encCoz(it) }?.let { tabanYap(it) }?.let { liste.add(it) }
+                g.dize("rectv_domains_enc")?.let { encCoz(it) }?.let { runCatching { JSONArray(it) }.getOrNull() }?.let { dizi ->
+                    for (i in 0 until dizi.length()) tabanYap(dizi.optString(i))?.let { liste.add(it) }
+                }
+            }.onFailure { Log.w("RCTV", "Firebase okunamadı » ${it.message}") }
 
-            JSONObject(yanit).optJSONObject("entries")?.optString("api_url")
-                ?.trim()?.removeSuffix("/")?.removeSuffix("/api")
-                ?.takeIf { it.startsWith("http") }
-        }.getOrNull()
+            liste.addAll(YEDEK_ADRESLER)
+            val sonuc = liste.distinct()
+            Log.d("RCTV", "API adayları » ${sonuc.joinToString()}")
+            adaylar = sonuc
+            sonuc
+        }
+    }
 
-        val taban = bulunan ?: mainUrl
-        Log.d("RCTV", "API adresi » $taban")
-        apiTabani = taban
-        mainUrl   = taban
-        return taban
+    private fun tabanYap(ham: String?): String? {
+        val s = ham?.trim()?.takeIf { it.isNotBlank() && it != "null" } ?: return null
+        val u = (if (s.startsWith("http")) s else "https://$s").trimEnd('/').removeSuffix("/api").trimEnd('/')
+        return u.takeIf { Regex("""^https?://[^/\s]+$""").matches(it) }
     }
 
     // ? İmzalı istek başlıkları
@@ -118,21 +139,55 @@ class RecTV : MainAPI() {
     }
 
     private suspend fun apiGet(yol: String): String {
-        val taban = apiAdresi()
-        return app.get("$taban$yol", headers = imzaliBasliklar("GET", yol)).text
+        val liste = apiAdaylari()
+        val oncelikli = calisan
+        val sira = listOfNotNull(oncelikli) + liste.filter { it != oncelikli }
+        var sonHata: Throwable? = null
+
+        for (taban in sira.take(5)) {
+            val sonuc = runCatching { app.get("$taban$yol", headers = imzaliBasliklar("GET", yol), timeout = 15L) }
+            val yanit = sonuc.getOrNull()
+            val metin = runCatching { yanit?.text }.getOrNull()
+            val bas   = metin?.trimStart()?.firstOrNull()
+            if (yanit != null && yanit.isSuccessful && (bas == '[' || bas == '{')) {
+                if (calisan != taban) {
+                    Log.d("RCTV", "API adresi » $taban")
+                    calisan = taban
+                    mainUrl = taban
+                }
+                return metin
+            }
+            sonHata = sonuc.exceptionOrNull()
+            Log.w("RCTV", "API » $taban » ${yanit?.code ?: sonHata?.javaClass?.simpleName} » ${sonHata?.message ?: metin?.take(80)} » $yol")
+        }
+
+        throw ErrorLoadingException("RecTV sunucusu yanıt vermedi (${sonHata?.javaClass?.simpleName ?: "geçersiz yanıt"}). Biraz sonra tekrar deneyin.")
     }
 
     // ! API'den gelen kayıt olduğu gibi (ham JSON) veri olarak taşınır; Jackson ile yeniden yazılmaz.
     // ! Kasım 2026: TV'de bağlantı çıkmaması üzerine okuma org.json'a alındı ve ayrıntılı kayıt eklendi.
     private fun aramaSonucu(o: JSONObject, canli: Boolean = false): SearchResponse {
-        val item = kayitOku(o)
-        val veri = o.toString()
+        val item   = kayitOku(o)
+        val veri   = o.toString()
+        val baslik = if (kilitliMi(o)) "${item.title} (kilitli)" else item.title
         return when {
-            canli || canliMi(item) -> newLiveSearchResponse(item.title, veri, TvType.Live) { this.posterUrl = item.image }
-            item.type == "serie"   -> newTvSeriesSearchResponse(item.title, veri, TvType.TvSeries) { this.posterUrl = item.image }
-            else                   -> newMovieSearchResponse(item.title, veri, TvType.Movie) { this.posterUrl = item.image }
+            canli || canliMi(item) -> newLiveSearchResponse(baslik, veri, TvType.Live) { this.posterUrl = item.image }
+            item.type == "serie"   -> newTvSeriesSearchResponse(baslik, veri, TvType.TvSeries) { this.posterUrl = item.image }
+            else                   -> newMovieSearchResponse(baslik, veri, TvType.Movie) { this.posterUrl = item.image }
         }
     }
+
+    // ? Kasım 2026: beIN Sports, S Sport Plus, Tabii Spor gibi kanalların kaynakları "locked": true, "reason": "AD_UNLOCK_REQUIRED"
+    // ? olarak ve adres olmadan geliyor; uygulama bunları reklam izleterek ya da premium üyelikle açıyor. Eklenti bu kilidi aşmaz.
+    private fun kilitliMi(o: JSONObject): Boolean {
+        val kaynaklar = nesneler(o.optJSONArray("sources"))
+        return kaynaklar.isNotEmpty() && kaynaklar.all { k ->
+            k.optBoolean("locked", false) || (k.dize("url") == null && k.dize("enc_url") == null)
+        }
+    }
+
+    private val KILIT_NOTU = "🔒 Bu yayın RecTV uygulamasında yalnızca reklam izleyerek ya da premium üyelikle açılıyor. " +
+        "Sunucu yayın adresini vermediği için eklentide oynatılamaz."
 
     override suspend fun getMainPage(page: Int, request: MainPageRequest): HomePageResponse {
         val yol   = request.data.replace("SAYFA", "${page - 1}") + "$SW_KEY/"
@@ -147,6 +202,7 @@ class RecTV : MainAPI() {
     override suspend fun search(query: String): List<SearchResponse> {
         val kodlu  = URLEncoder.encode(query, "UTF-8").replace("+", "%20")
         val ham    = apiGet("/api/search/$kodlu/$SW_KEY/")
+        if (ham.trimStart().startsWith("[")) return nesneler(runCatching { JSONArray(ham) }.getOrNull()).map { aramaSonucu(it) }
         val nesne  = runCatching { JSONObject(ham) }
             .onFailure { Log.w("RCTV", "arama okunamadı » ${it.message} » ${ham.take(120)}") }.getOrNull() ?: return emptyList()
 
@@ -204,10 +260,12 @@ class RecTV : MainAPI() {
             }
         }
 
+        val aciklama = if (kilitliMi(nesne)) listOfNotNull(KILIT_NOTU, veri.description).joinToString("\n\n") else veri.description
+
         return if (!canliMi(veri)) {
             newMovieLoadResponse(veri.title, url, TvType.Movie, url) {
                 this.posterUrl = veri.image
-                this.plot      = veri.description
+                this.plot      = aciklama
                 this.year      = veri.year
                 this.tags      = veri.genres?.map { it.title }
                 this.score     = Score.from10("${veri.rating}")
@@ -215,7 +273,7 @@ class RecTV : MainAPI() {
         } else {
             newLiveStreamLoadResponse(veri.title, url, url) {
                 this.posterUrl = veri.image
-                this.plot      = veri.description
+                this.plot      = aciklama
                 this.tags      = veri.genres?.map { it.title }
             }
         }
@@ -232,6 +290,9 @@ class RecTV : MainAPI() {
             .onFailure { Log.w("RCTV", "veri okunamadı » ${it.message} » uzunluk=${data.length} » ${data.take(120)}") }.getOrNull() ?: return false
         val kaynaklar = kaynaklariOku(nesne.optJSONArray("sources"))
         Log.d("RCTV", "veri id=${nesne.opt("id")} '${nesne.dize("title")}' kaynak=${kaynaklar.size}")
+        nesneler(nesne.optJSONArray("sources")).filter { it.optBoolean("locked", false) }.forEach {
+            Log.d("RCTV", "kaynak kilitli » ${it.dize("title")} » ${it.dize("reason")} (uygulamada reklam/premium ile açılıyor)")
+        }
 
         var bulundu = false
         for (source in kaynaklar) {
