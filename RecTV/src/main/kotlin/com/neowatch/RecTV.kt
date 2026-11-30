@@ -3,10 +3,10 @@ package com.neowatch
 import android.util.Log
 import com.lagradost.cloudstream3.*
 import com.lagradost.cloudstream3.utils.*
-import com.fasterxml.jackson.module.kotlin.jacksonObjectMapper
 import okhttp3.Interceptor
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.RequestBody.Companion.toRequestBody
+import org.json.JSONArray
 import org.json.JSONObject
 import java.net.URLEncoder
 import java.security.MessageDigest
@@ -122,80 +122,77 @@ class RecTV : MainAPI() {
         return app.get("$taban$yol", headers = imzaliBasliklar("GET", yol)).text
     }
 
+    // ! API'den gelen kayıt olduğu gibi (ham JSON) veri olarak taşınır; Jackson ile yeniden yazılmaz.
+    // ! Kasım 2026: TV'de bağlantı çıkmaması üzerine okuma org.json'a alındı ve ayrıntılı kayıt eklendi.
+    private fun aramaSonucu(o: JSONObject, canli: Boolean = false): SearchResponse {
+        val item = kayitOku(o)
+        val veri = o.toString()
+        return when {
+            canli || canliMi(item) -> newLiveSearchResponse(item.title, veri, TvType.Live) { this.posterUrl = item.image }
+            item.type == "serie"   -> newTvSeriesSearchResponse(item.title, veri, TvType.TvSeries) { this.posterUrl = item.image }
+            else                   -> newMovieSearchResponse(item.title, veri, TvType.Movie) { this.posterUrl = item.image }
+        }
+    }
+
     override suspend fun getMainPage(page: Int, request: MainPageRequest): HomePageResponse {
         val yol   = request.data.replace("SAYFA", "${page - 1}") + "$SW_KEY/"
-        val liste = jsonOku<List<RecItem>>(apiGet(yol)).orEmpty()
+        val ham   = apiGet(yol)
+        val dizi  = runCatching { JSONArray(ham) }
+            .onFailure { Log.w("RCTV", "liste okunamadı » $yol » ${it.message} » ${ham.take(120)}") }.getOrNull()
+        val icerik = nesneler(dizi).map { aramaSonucu(it) }
 
-        val icerik = liste.map { item ->
-            val veri = jacksonObjectMapper().writeValueAsString(item)
-
-            if (item.label != "CANLI" && item.label != "Canlı") {
-                if (item.type == "serie") {
-                    newTvSeriesSearchResponse(item.title, veri, TvType.TvSeries) { this.posterUrl = item.image }
-                } else {
-                    newMovieSearchResponse(item.title, veri, TvType.Movie) { this.posterUrl = item.image }
-                }
-            } else {
-                newLiveSearchResponse(item.title, veri, TvType.Live) { this.posterUrl = item.image }
-            }
-        }
-
-        return newHomePageResponse(request.name, icerik, hasNext = liste.isNotEmpty())
+        return newHomePageResponse(request.name, icerik, hasNext = icerik.isNotEmpty())
     }
 
     override suspend fun search(query: String): List<SearchResponse> {
-        val kodlu   = URLEncoder.encode(query, "UTF-8").replace("+", "%20")
-        val veriler = jsonOku<RecSearch>(apiGet("/api/search/$kodlu/$SW_KEY/")) ?: return emptyList()
+        val kodlu  = URLEncoder.encode(query, "UTF-8").replace("+", "%20")
+        val ham    = apiGet("/api/search/$kodlu/$SW_KEY/")
+        val nesne  = runCatching { JSONObject(ham) }
+            .onFailure { Log.w("RCTV", "arama okunamadı » ${it.message} » ${ham.take(120)}") }.getOrNull() ?: return emptyList()
 
-        val sonuclar = mutableListOf<SearchResponse>()
-
-        veriler.channels?.forEach { item ->
-            val veri = jacksonObjectMapper().writeValueAsString(item)
-            sonuclar.add(newLiveSearchResponse(item.title, veri, TvType.Live) { this.posterUrl = item.image })
-        }
-
-        veriler.posters?.forEach { item ->
-            val veri = jacksonObjectMapper().writeValueAsString(item)
-            if (item.type == "serie") {
-                sonuclar.add(newTvSeriesSearchResponse(item.title, veri, TvType.TvSeries) { this.posterUrl = item.image })
-            } else {
-                sonuclar.add(newMovieSearchResponse(item.title, veri, TvType.Movie) { this.posterUrl = item.image })
-            }
-        }
-
-        return sonuclar
+        return nesneler(nesne.optJSONArray("channels")).map { aramaSonucu(it, canli = true) } +
+               nesneler(nesne.optJSONArray("posters")).map { aramaSonucu(it) }
     }
 
     override suspend fun quickSearch(query: String): List<SearchResponse> = search(query)
 
     override suspend fun load(url: String): LoadResponse? {
-        val veri = jsonOku<RecItem>(url) ?: return null
+        val nesne = runCatching { JSONObject(url) }
+            .onFailure { Log.w("RCTV", "ayrıntı okunamadı » ${it.message} » ${url.take(120)}") }.getOrNull() ?: return null
+        val veri  = kayitOku(nesne)
 
         if (veri.type == "serie") {
-            val sezonlar = jsonOku<List<RecDizi>>(apiGet("/api/season/by/serie/${veri.id}/$SW_KEY/")) ?: return null
+            val ham      = apiGet("/api/season/by/serie/${veri.id}/$SW_KEY/")
+            val sezonlar = runCatching { JSONArray(ham) }
+                .onFailure { Log.w("RCTV", "sezonlar okunamadı » ${veri.id} » ${it.message} » ${ham.take(120)}") }.getOrNull() ?: return null
 
             val episodes    = mutableMapOf<DubStatus, MutableList<Episode>>()
             val numberRegex = Regex("\\d+")
+            var kaynaksiz   = 0
 
-            for (sezon in sezonlar) {
+            for (sezon in nesneler(sezonlar)) {
+                val sezonAdi = sezon.dize("title").orEmpty()
                 val dublaj = when {
-                    sezon.title.contains("altyazı", ignoreCase = true) -> DubStatus.Subbed
-                    sezon.title.contains("dublaj", ignoreCase = true)  -> DubStatus.Dubbed
-                    else                                               -> DubStatus.None
+                    sezonAdi.contains("altyazı", ignoreCase = true) -> DubStatus.Subbed
+                    sezonAdi.contains("dublaj", ignoreCase = true)  -> DubStatus.Dubbed
+                    else                                            -> DubStatus.None
                 }
 
-                for (bolum in sezon.episodes) {
-                    val kaynak = bolum.sources.firstNotNullOfOrNull { kaynakAdresi(it) } ?: continue
+                for (bolum in nesneler(sezon.optJSONArray("episodes"))) {
+                    val bolumAdi = bolum.dize("title").orEmpty()
+                    val kaynak   = kaynaklariOku(bolum.optJSONArray("sources")).firstNotNullOfOrNull { kaynakAdresi(it) }
+                    if (kaynak == null) { kaynaksiz++; continue }
 
                     episodes.getOrPut(dublaj) { mutableListOf() }.add(newEpisode(kaynak) {
-                        this.name        = bolum.title
-                        this.season      = numberRegex.find(sezon.title)?.value?.toIntOrNull()
-                        this.episode     = numberRegex.find(bolum.title)?.value?.toIntOrNull()
-                        this.description = sezon.title.substringAfter(".S ")
+                        this.name        = bolumAdi
+                        this.season      = numberRegex.find(sezonAdi)?.value?.toIntOrNull()
+                        this.episode     = numberRegex.find(bolumAdi)?.value?.toIntOrNull()
+                        this.description = sezonAdi.substringAfter(".S ")
                         this.posterUrl   = veri.image
                     })
                 }
             }
+            Log.d("RCTV", "dizi ${veri.id} » ${episodes.values.sumOf { it.size }} bölüm, kaynaksız $kaynaksiz")
 
             return newAnimeLoadResponse(name = veri.title, url = url, type = TvType.TvSeries, comingSoonIfNone = false) {
                 this.episodes  = episodes.mapValues { it.value.toList() }.toMutableMap()
@@ -207,7 +204,7 @@ class RecTV : MainAPI() {
             }
         }
 
-        return if (veri.label != "CANLI" && veri.label != "Canlı") {
+        return if (!canliMi(veri)) {
             newMovieLoadResponse(veri.title, url, TvType.Movie, url) {
                 this.posterUrl = veri.image
                 this.plot      = veri.description
@@ -231,18 +228,50 @@ class RecTV : MainAPI() {
             return true
         }
 
-        val veri    = jsonOku<RecItem>(data) ?: return false
-        var bulundu = false
+        val nesne = runCatching { JSONObject(data) }
+            .onFailure { Log.w("RCTV", "veri okunamadı » ${it.message} » uzunluk=${data.length} » ${data.take(120)}") }.getOrNull() ?: return false
+        val kaynaklar = kaynaklariOku(nesne.optJSONArray("sources"))
+        Log.d("RCTV", "veri id=${nesne.opt("id")} '${nesne.dize("title")}' kaynak=${kaynaklar.size}")
 
-        for (source in veri.sources) {
-            val adres = kaynakAdresi(source) ?: continue
-            Log.d("RCTV", "source » ${source.type} » $adres")
+        var bulundu = false
+        for (source in kaynaklar) {
+            val adres = kaynakAdresi(source)
+            Log.d("RCTV", "source » ${source.type} » url=${if (source.url.isNullOrBlank()) "yok" else "var"} enc=${if (source.encUrl.isNullOrBlank()) "yok" else "var"} » ${adres ?: "ÇÖZÜLEMEDİ"}")
+            if (adres == null) continue
             callback.invoke(baglanti("${this.name} - ${source.title ?: source.type ?: "Kaynak"}", adres, source.type))
             bulundu = true
         }
 
         return bulundu
     }
+
+    // ? org.json yardımcıları (Android'in org.json'ı JSON null için optString'de "null" döndürür)
+    private fun JSONObject.dize(ad: String): String? = optString(ad, "").takeIf { it.isNotBlank() && it != "null" }
+
+    private fun nesneler(dizi: JSONArray?): List<JSONObject> =
+        if (dizi == null) emptyList() else (0 until dizi.length()).mapNotNull { dizi.optJSONObject(it) }
+
+    private fun canliMi(item: RecItem): Boolean = item.label == "CANLI" || item.label == "Canlı"
+
+    private fun kaynaklariOku(dizi: JSONArray?): List<Source> = nesneler(dizi).map { k ->
+        Source(id = k.optInt("id"), title = k.dize("title"), type = k.dize("type"), url = k.dize("url"), encUrl = k.dize("enc_url"))
+    }
+
+    private fun kayitOku(o: JSONObject): RecItem = RecItem(
+        id          = o.optInt("id"),
+        type        = o.dize("type"),
+        title       = o.dize("title") ?: o.dize("name").orEmpty(),
+        label       = o.dize("label"),
+        sublabel    = o.dize("sublabel"),
+        description = o.dize("description"),
+        year        = o.optInt("year", 0).takeIf { it > 0 },
+        imdb        = o.optDouble("imdb").takeIf { !it.isNaN() },
+        rating      = o.optDouble("rating").takeIf { !it.isNaN() }?.toFloat(),
+        duration    = o.dize("duration"),
+        image       = o.dize("image"),
+        genres      = nesneler(o.optJSONArray("genres")).map { Genre(it.optInt("id"), it.dize("title").orEmpty()) },
+        sources     = kaynaklariOku(o.optJSONArray("sources"))
+    )
 
     private suspend fun baglanti(isim: String, adres: String, tur: String?): ExtractorLink {
         val linkTuru = when {
