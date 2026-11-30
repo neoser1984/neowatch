@@ -23,116 +23,42 @@ Daemon will be stopped at the end of the build
 > Task :run
 === Eklenti testleri ===
 
-=== RecTV kanallar ===
-SAYFA 0 -> 200  adet=30
- KANAL 171 'Bein Sports Haber' CANLI kaynak=1 :: m3u8|m3u8|one.st23.lol
- KANAL 160 'S Sport Plus' CANLI kaynak=6 :: m3u8|S Sport Plus 1| ; m3u8|S Sport Plus 2| ; m3u8|S Sport Plus 3| ; m3u8|S Sport Plus 4| ; m3u8|S Sport Plus 5| ; m3u8|S Sport Plus 6|
- KANAL 157 'TABİİ SPOR' CANLI kaynak=7 :: m3u8|TABİİ SPOR| ; m3u8|TABİİ SPOR 1| ; m3u8|TABİİ SPOR 2| ; m3u8|TABİİ SPOR 3| ; m3u8|TABİİ SPOR 4| ; m3u8|TABİİ SPOR 5| ; m3u8|TABİİ SPOR 6|
- KANAL 149 'Bein Sports 1' CANLI kaynak=1 :: m3u8|Kaynak 1|
-  HAM {"image":"https://a.psrectv80.xyz/uploads/png/b93455fe6c92f337a2e330b2d468d564.png","website":"https://rectvapkindir34.xyz","premium_only":false,"sources":[{"reason":"AD_UNLOCK_REQUIRED","external":false,"premium":"3","size":null,"kind":"both","id":338490,"title":"Kaynak 1","type":"m3u8","locked":true,"quality":"HD"}],"rating":3.7,"description":"Yayın kesilirse yedek kaynağı deneyiniz. Yayınların içinde bulunan hiçbir reklam bize ait değildir.","chat_enabled":true,"label":"CANLI","countries":[],"title":"Bein Sports 1","classification":"+13","sublabel":"HD","shares":8967,"playas":"1","comment":true,"id":149,"categories":[{"id":1,"title":"Spor"}],"views":27195179}
-   YAYIN kanal ÇÖZÜLEMEDİ IndexOutOfBoundsException toIndex (12) is greater than size (0). (uzunluk=0) -> null HATA IllegalArgumentException: Expected URL scheme 'http' or 'https' but no scheme was found for ÇÖZÜLE... tip=null son=null | null
-   PLAYLIST 
- KANAL 148 'Bein Sports 2' CANLI kaynak=1 :: m3u8|Kaynak 1|
-  HAM {"image":"https://a.psrectv80.xyz/uploads/png/6e235279a86721ccf20f97237669c15b.png","website":"https://rectvapkindir34.xyz","premium_only":false,"sources":[{"reason":"AD_UNLOCK_REQUIRED","external":false,"premium":"3","size":null,"kind":"both","id":338294,"title":"Kaynak 1","type":"m3u8","locked":true,"quality":"HD"}],"rating":3.5,"description":"Yayın kesilirse yedek kaynağı deneyiniz veya 2 dk sonra tekrar yayını açınız. Yayınların içinde bulunan hiçbir reklam bize ait değildir.","chat_enabled":true,"label":"CANLI","countries":[],"title":"Bein Sports 2","classification":"+13","sublabel":"HD","shares":1814,"playas":"1","comment":true,"id":148,"categories":[{"id":1,"title":"Spor"}],"views":3594588}
-   YAYIN kanal ÇÖZÜLEMEDİ IndexOutOfBoundsException toIndex (12) is greater than size (0). (uzunluk=0) -> null HATA IllegalArgumentException: Expected URL scheme 'http' or 'https' but no scheme was found for ÇÖZÜLE... tip=null son=null | null
-   PLAYLIST 
- KANAL 147 'Bein Sports 3' CANLI kaynak=1 :: m3u8|Kaynak 1|
- KANAL 146 'Bein Sports 4' CANLI kaynak=1 :: m3u8|Kaynak 1|
- KANAL 145 'Bein Sports 5' CANLI kaynak=1 :: m3u8|Kaynak 1|
- KANAL 144 'Bein Sports Max 1' CANLI kaynak=1 :: m3u8|Kaynak 1|
-  HAM {"image":"https://a.psrectv80.xyz/uploads/png/45e029fab41029ba5aa986cf157ab30e.png","website":"https://rectvapkindir34.xyz","premium_only":false,"sources":[{"reason":"AD_UNLOCK_REQUIRED","external":false,"premium":"3","size":null,"kind":"both","id":338298,"title":"Kaynak 1","type":"m3u8","locked":true,"quality":"HD"}],"rating":3.8,"description":"Bu kanal sadece premium üyelere özeldir.","chat_enabled":true,"label":"CANLI","countries":[],"title":"Bein Sports Max 1","classification":"+13","sublabel":"HD","shares":699,"playas":"1","comment":true,"id":144,"categories":[{"id":1,"title":"Spor"}],"views":761110}
-   YAYIN kanal ÇÖZÜLEMEDİ IndexOutOfBoundsException toIndex (12) is greater than size (0). (uzunluk=0) -> null HATA IllegalArgumentException: Expected URL scheme 'http' or 'https' but no scheme was found for ÇÖZÜLE... tip=null son=null | null
-   PLAYLIST 
- KANAL 142 'Bein Sports Max 2' CANLI kaynak=1 :: m3u8|Kaynak 1|
-  HAM {"image":"https://a.psrectv80.xyz/uploads/png/e0de03768014baae665e79af69d5198f.png","website":"https://rectvapkindir34.xyz","premium_only":false,"sources":[{"reason":"AD_UNLOCK_REQUIRED","external":false,"premium":"3","size":null,"kind":"both","id":338299,"title":"Kaynak 1","type":"m3u8","locked":true,"quality":"HD"}],"rating":4.1,"description":"Bu kanal sadece premium üyelere özeldir.","chat_enabled":true,"label":"CANLI","countries":[],"title":"Bein Sports Max 2","classification":"+13","sublabel":"HD","shares":1823,"playas":"1","comment":true,"id":142,"categories":[{"id":1,"title":"Spor"}],"views":1882948}
-   YAYIN kanal ÇÖZÜLEMEDİ IndexOutOfBoundsException toIndex (12) is greater than size (0). (uzunluk=0) -> null HATA IllegalArgumentException: Expected URL scheme 'http' or 'https' but no scheme was found for ÇÖZÜLE... tip=null son=null | null
-   PLAYLIST 
- KANAL 141 'S SPORT 1' CANLI kaynak=1 :: m3u8|Kaynak 1|one.st23.lol
- KANAL 140 'S SPORT 2' CANLI kaynak=1 :: m3u8|Kaynak 1|one.st23.lol
- KANAL 139 'Spor Smart 1' CANLI kaynak=1 :: m3u8|Kaynak 1|lord.mariuannastluisborg.autos
- KANAL 138 'Spor Smart 2' CANLI kaynak=1 :: m3u8|Kaynak 1|lord.mariuannastluisborg.autos
- KANAL 137 'Euro Sport 1' CANLI kaynak=1 :: m3u8|Kaynak 1|lord.mariuannastluisborg.autos
- KANAL 135 'Euro Sport 2' CANLI kaynak=1 :: m3u8|Kaynak 1|lord.mariuannastluisborg.autos
- KANAL 134 'Tivibu Spor 1' CANLI kaynak=1 :: m3u8|İzleme Kaynağı|one.st23.lol
- KANAL 133 'Tivibu Spor 2' CANLI kaynak=1 :: m3u8|Kaynak 1|one.st23.lol
- KANAL 132 'Tivibu Spor 3' CANLI kaynak=1 :: m3u8|Kaynak 1|one.st23.lol
- KANAL 131 'Trt Spor HD' CANLI kaynak=1 :: m3u8|Kaynak 1|trt.daioncdn.net
- KANAL 130 'A Spor HD' CANLI kaynak=1 :: m3u8|İzleme ve İndirme Kaynağı|one.st23.lol
- KANAL 128 'FB TV' CANLI kaynak=1 :: m3u8|Kaynak İzlemek için Tıkla|lord.mariuannastluisborg.autos
- KANAL 127 'Nba TV' CANLI kaynak=1 :: m3u8|İzlemek için Tıkla|lord.mariuannastluisborg.autos
- KANAL 126 'HT SPOR HD' CANLI kaynak=1 :: m3u8|1|ciner.daioncdn.net
- KANAL 121 'EKOL SPORT' CANLI kaynak=1 :: m3u8|Kaynak 1|ekoltv-live.ercdn.net
- KANAL 114 'TRT 1' CANLI kaynak=2 :: m3u8|Kaynak 1|tv-trt1.medya.trt.com.tr ; m3u8|Kaynak 2|one.st23.lol
- KANAL 113 'STAR TV' CANLI kaynak=1 :: m3u8|Kaynak 1|one.st23.lol
- KANAL 112 'KANAL D' CANLI kaynak=1 :: m3u8|Kaynak 1|one.st23.lol
- KANAL 111 'SHOW TV' CANLI kaynak=1 :: m3u8|Kaynak 1|one.st23.lol
- KANAL 110 'ATV' CANLI kaynak=1 :: m3u8|1|one.st23.lol
-SAYFA 1 -> 200  adet=30
- KANAL 109 'TV 8 HD' CANLI kaynak=1 :: m3u8|İzleme Kaynağı|one.st23.lol
- KANAL 108 'TV 8.5' CANLI kaynak=1 :: m3u8|Kaynak 1|lord.mariuannastluisborg.autos
- KANAL 107 'FOX TV - NOW TV' CANLI kaynak=1 :: m3u8|Kaynak 1|one.st23.lol
- KANAL 106 'KANAL 7' CANLI kaynak=1 :: m3u8|Kaynak 1|yurhnwtpys.turknet.ercdn.net
- KANAL 105 'BEYAZ TV' CANLI kaynak=1 :: m3u8|m3u8|beyaztv-live.daioncdn.net
- KANAL 103 'TEVE 2 HD' CANLI kaynak=1 :: m3u8|m3u8|lord.mariuannastluisborg.autos
- KANAL 102 'TRT HABER HD' CANLI kaynak=1 :: m3u8|m3u8|tv-trthaber.medya.trt.com.tr
- KANAL 101 'HABER TURK HD' CANLI kaynak=1 :: m3u8|Kaynak 1|rmtftbjlne.turknet.ercdn.net
- KANAL 100 'A HABER HD' CANLI kaynak=1 :: m3u8|1|one.st23.lol
- KANAL 99 'CNN TURK HD' CANLI kaynak=1 :: m3u8|Kaynak 1|one.st23.lol
- KANAL 98 'NTV HD' CANLI kaynak=1 :: m3u8|m3u8|lord.mariuannastluisborg.autos
- KANAL 97 '24 HABER HD' CANLI kaynak=1 :: m3u8|m3u8|tv.ensonhaber.com
- KANAL 96 'BLOOMBERG HT HD' CANLI kaynak=1 :: m3u8|Kaynak 1|tv.ensonhaber.com
- KANAL 95 'HALK TV' CANLI kaynak=1 :: m3u8|Kaynak 1|halktv-live.daioncdn.net
- KANAL 94 'HABER GLOBAL' CANLI kaynak=1 :: m3u8|Kaynak 1|tv.ensonhaber.com
- KANAL 93 'TGRT HABER HD' CANLI kaynak=1 :: m3u8|Kaynak 1|canli.tgrthaber.com
- KANAL 91 'ÜLKE TV HD' CANLI kaynak=1 :: m3u8|m3u8|lord.mariuannastluisborg.autos
- KANAL 89 'NATIONAL GEO HD' CANLI kaynak=1 :: m3u8|1|one.st23.lol
- KANAL 88 'NATIONAL GEO WILD' CANLI kaynak=1 :: m3u8|1|one.st23.lol
- KANAL 87 'HISTORY CHANNEL' CANLI kaynak=1 :: m3u8|1|lord.mariuannastluisborg.autos
- KANAL 86 'BBC EARTH HD' CANLI kaynak=1 :: m3u8|m3u8|one.st23.lol
- KANAL 85 'TARİH TV' CANLI kaynak=1 :: m3u8|İzleme Kaynağı|one.st23.lol
- KANAL 84 'Docubox' CANLI kaynak=1 :: m3u8|m3u8|lord.mariuannastluisborg.autos
- KANAL 83 'TLC' CANLI kaynak=1 :: m3u8|m3u8|lord.mariuannastluisborg.autos
- KANAL 82 'EKOL TV' CANLI kaynak=1 :: m3u8|m3u8|ekoltv-live.ercdn.net
- KANAL 81 'DMAX HD' CANLI kaynak=1 :: m3u8|Kaynak 1|lord.mariuannastluisborg.autos
- KANAL 79 'DISCOVERY CHANNEL' CANLI kaynak=1 :: m3u8|m3u8|one.st23.lol
- KANAL 78 'DISCOVERY SCIENCE' CANLI kaynak=1 :: m3u8|m3u8|lord.mariuannastluisborg.autos
- KANAL 77 'TRT BELGESEL HD' CANLI kaynak=1 :: m3u8|Kaynak 1|tv-trtbelgesel.medya.trt.com.tr
- KANAL 65 'FX Kanalı' CANLI kaynak=1 :: m3u8|m3u8|lord.mariuannastluisborg.autos
-SAYFA 2 -> 200  adet=30
- KANAL 64 'GZT TV' CANLI kaynak=1 :: m3u8|m3u8|gzttv-live.lg.mncdn.com
- KANAL 63 'Bİ KANAL' CANLI kaynak=1 :: m3u8|m3u8|bikanal-live.ercdn.net
- KANAL 61 'Sinema TV' CANLI kaynak=1 :: m3u8|1|lord.mariuannastluisborg.autos
- KANAL 60 'Sinema TV 2' CANLI kaynak=1 :: m3u8|1|lord.mariuannastluisborg.autos
- KANAL 59 'Sinema TV Aksiyon' CANLI kaynak=2 :: m3u8|Sinema Aksiyon 2|lord.mariuannastluisborg.autos ; m3u8|Sinema Aksiyon 1|lord.mariuannastluisborg.autos
- KANAL 57 'Sinema TV Komedi' CANLI kaynak=1 :: m3u8|Komedi 1|lord.mariuannastluisborg.autos
- KANAL 56 'Sinema TV Yerli' CANLI kaynak=2 :: m3u8|Yerli 1|lord.mariuannastluisborg.autos ; m3u8|Yerli 2|lord.mariuannastluisborg.autos
- KANAL 55 'Sinema TV Aile' CANLI kaynak=1 :: m3u8|Aile 1|lord.mariuannastluisborg.autos
- KANAL 53 'Sinema TV 1001' CANLI kaynak=1 :: m3u8|1|lord.mariuannastluisborg.autos
- KANAL 52 'Sinema TV 1002' CANLI kaynak=1 :: m3u8|m3u8|lord.mariuannastluisborg.autos
- KANAL 51 'DREAM TÜRK TV HD' CANLI kaynak=1 :: m3u8|Kaynak 1|live.duhnet.tv
- KANAL 50 'TRT MUZIK HD' CANLI kaynak=1 :: m3u8|Kaynak 1|tv-trtmuzik.medya.trt.com.tr
- KANAL 49 'POWER TURK HD' CANLI kaynak=1 :: m3u8|Kaynak 1|live.artidijitalmedya.com
- KANAL 48 'POWER TV HD' CANLI kaynak=1 :: m3u8|Kaynak 1|live.artidijitalmedya.com
- KANAL 47 'NR1 TURK HD' CANLI kaynak=1 :: m3u8|Kaynak 1|b01c02nl.mediatriple.net
- KANAL 46 'Number 1 HD' CANLI kaynak=1 :: m3u8|m3u8|b01c02nl.mediatriple.net
- KANAL 36 'CARTON NETWORK' Canlı kaynak=1 :: m3u8|m3u8|lord.mariuannastluisborg.autos
- KANAL 35 'Nickelodeon HD' CANLI kaynak=1 :: m3u8|m3u8|fl1.moveonjoy.com
- KANAL 33 'Disney JR' Canlı kaynak=1 :: m3u8|m3u8|saran-live.ercdn.net
- KANAL 32 'LOVE NATURE' Canlı kaynak=1 :: m3u8|m3u8|one.st23.lol
- KANAL 30 'VIASAT HISTORY' Canlı kaynak=1 :: m3u8|viasathistory|lord.mariuannastluisborg.autos
- KANAL 29 'TVNET' Canlı kaynak=1 :: m3u8|m3u8|lord.mariuannastluisborg.autos
- KANAL 26 'SÖZCÜ TV' Canlı kaynak=1 :: m3u8|İzleme ve İndirme Kaynağı|one.st23.lol
- KANAL 25 'BENGÜTÜRK' Canlı kaynak=1 :: m3u8|m3u8|tv.ensonhaber.com
- KANAL 24 'TV 100' Canlı kaynak=1 :: m3u8|Kaynak 1|one.st23.lol
- KANAL 22 'TRT 2' Canlı kaynak=1 :: m3u8|m3u8|tv-trt2.medya.trt.com.tr
- KANAL 21 'TV4' Canlı kaynak=1 :: m3u8|Kaynak 1|turkmedya-live.ercdn.net
- KANAL 18 'TRT TÜRK' Canlı kaynak=1 :: m3u8|m3u8|trtturk.blutv.com
- KANAL 17 'TRT AVAZ' Canlı kaynak=1 :: m3u8|m3u8|tv-trtavaz.medya.trt.com.tr
- KANAL 16 'SEMERKAND TV' Canlı kaynak=1 :: m3u8|m3u8|b01c02nl.mediatriple.net
-SAYFA 3 -> 200  adet=1
- KANAL 12 'TRT SPOR YILDIZ' Canlı kaynak=1 :: m3u8|Kaynak 1|trt.daioncdn.net
+=== RecTV API adayları ===
+TUR1 a.psrectv80.xyz /api/movie/by/filtres/0/crea -> 200  50894 krk 1028 ms | [{"id":11801,"type":"movie","title":"Soğuk Soygun - Mikaela","label":"Türkçe Dublaj","subl
+TUR1 a.psrectv80.xyz /api/channel/by/filtres/0/0/ -> 200  25153 krk 419 ms | [{"id":171,"title":"Bein Sports Haber","label":"CANLI","sublabel":"HD","description":"Yayı
+TUR1 a.psrectv80.xyz /api/search/siyah%20beyaz/4F -> 200  2 krk 415 ms | []
+TUR1 m.prectv72.lol /api/movie/by/filtres/0/crea -> 200  50894 krk 883 ms | [{"id":11801,"type":"movie","title":"Soğuk Soygun - Mikaela","label":"Türkçe Dublaj","subl
+TUR1 m.prectv72.lol /api/channel/by/filtres/0/0/ -> 200  25153 krk 412 ms | [{"id":171,"title":"Bein Sports Haber","label":"CANLI","sublabel":"HD","description":"Yayı
+TUR1 m.prectv72.lol /api/search/siyah%20beyaz/4F -> 200  2 krk 401 ms | []
+TUR1 a.prectv70.lol /api/movie/by/filtres/0/crea -> 200  50894 krk 420 ms | [{"id":11801,"type":"movie","title":"Soğuk Soygun - Mikaela","label":"Türkçe Dublaj","subl
+TUR1 a.prectv70.lol /api/channel/by/filtres/0/0/ -> 200  25153 krk 173 ms | [{"id":171,"title":"Bein Sports Haber","label":"CANLI","sublabel":"HD","description":"Yayı
+TUR1 a.prectv70.lol /api/search/siyah%20beyaz/4F -> 200  2 krk 202 ms | []
+Exception in NiceHttp: javax.net.ssl.SSLHandshakeException (certificate_unknown) PKIX path building failed: sun.security.provider.certpath.SunCertPathBuilderException: unable to find valid certification path to requested target
+TUR1 a.fast-prectvpanel.lol /api/movie/by/filtres/0/crea -> null HATA SSLHandshakeException: (certificate_unknown) PKIX path building failed: sun.security.provider.certpath.SunCertPat 0 krk 496 ms | 
+Exception in NiceHttp: javax.net.ssl.SSLHandshakeException (certificate_unknown) PKIX path building failed: sun.security.provider.certpath.SunCertPathBuilderException: unable to find valid certification path to requested target
+TUR1 a.fast-prectvpanel.lol /api/channel/by/filtres/0/0/ -> null HATA SSLHandshakeException: (certificate_unknown) PKIX path building failed: sun.security.provider.certpath.SunCertPat 0 krk 332 ms | 
+Exception in NiceHttp: javax.net.ssl.SSLHandshakeException (certificate_unknown) PKIX path building failed: sun.security.provider.certpath.SunCertPathBuilderException: unable to find valid certification path to requested target
+TUR1 a.fast-prectvpanel.lol /api/search/siyah%20beyaz/4F -> null HATA SSLHandshakeException: (certificate_unknown) PKIX path building failed: sun.security.provider.certpath.SunCertPat 0 krk 332 ms | 
+Exception in NiceHttp: java.net.UnknownHostException m.prectv49.lol: Name or service not known
+TUR1 m.prectv49.lol /api/movie/by/filtres/0/crea -> null HATA UnknownHostException: m.prectv49.lol: Name or service not known 0 krk 97 ms | 
+Exception in NiceHttp: java.net.UnknownHostException m.prectv49.lol
+TUR1 m.prectv49.lol /api/channel/by/filtres/0/0/ -> null HATA UnknownHostException: m.prectv49.lol 0 krk 1 ms | 
+Exception in NiceHttp: java.net.UnknownHostException m.prectv49.lol
+TUR1 m.prectv49.lol /api/search/siyah%20beyaz/4F -> null HATA UnknownHostException: m.prectv49.lol 0 krk 1 ms | 
+Exception in NiceHttp: java.net.UnknownHostException c.prectv30.sbs: Name or service not known
+TUR1 c.prectv30.sbs /api/movie/by/filtres/0/crea -> null HATA UnknownHostException: c.prectv30.sbs: Name or service not known 0 krk 46 ms | 
+Exception in NiceHttp: java.net.UnknownHostException c.prectv30.sbs
+TUR1 c.prectv30.sbs /api/channel/by/filtres/0/0/ -> null HATA UnknownHostException: c.prectv30.sbs 0 krk 2 ms | 
+Exception in NiceHttp: java.net.UnknownHostException c.prectv30.sbs
+TUR1 c.prectv30.sbs /api/search/siyah%20beyaz/4F -> null HATA UnknownHostException: c.prectv30.sbs 0 krk 0 ms | 
+Exception in NiceHttp: java.io.InterruptedIOException timeout
+TUR1 proxy.prectv68.lol /api/movie/by/filtres/0/crea -> null HATA InterruptedIOException: timeout 0 krk 12002 ms | 
+Exception in NiceHttp: java.io.InterruptedIOException timeout
+TUR1 proxy.prectv68.lol /api/channel/by/filtres/0/0/ -> null HATA InterruptedIOException: timeout 0 krk 12002 ms | 
+Exception in NiceHttp: java.io.InterruptedIOException timeout
+TUR1 proxy.prectv68.lol /api/search/siyah%20beyaz/4F -> null HATA InterruptedIOException: timeout 0 krk 12001 ms | 
 
 === BİTTİ ===
 
-BUILD SUCCESSFUL in 2m 13s
+BUILD SUCCESSFUL in 2m 40s
 2 actionable tasks: 2 executed
