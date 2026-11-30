@@ -23,42 +23,48 @@ Daemon will be stopped at the end of the build
 > Task :run
 === Eklenti testleri ===
 
-=== RecTV API adayları ===
-TUR1 a.psrectv80.xyz /api/movie/by/filtres/0/crea -> 200  50894 krk 1028 ms | [{"id":11801,"type":"movie","title":"Soğuk Soygun - Mikaela","label":"Türkçe Dublaj","subl
-TUR1 a.psrectv80.xyz /api/channel/by/filtres/0/0/ -> 200  25153 krk 419 ms | [{"id":171,"title":"Bein Sports Haber","label":"CANLI","sublabel":"HD","description":"Yayı
-TUR1 a.psrectv80.xyz /api/search/siyah%20beyaz/4F -> 200  2 krk 415 ms | []
-TUR1 m.prectv72.lol /api/movie/by/filtres/0/crea -> 200  50894 krk 883 ms | [{"id":11801,"type":"movie","title":"Soğuk Soygun - Mikaela","label":"Türkçe Dublaj","subl
-TUR1 m.prectv72.lol /api/channel/by/filtres/0/0/ -> 200  25153 krk 412 ms | [{"id":171,"title":"Bein Sports Haber","label":"CANLI","sublabel":"HD","description":"Yayı
-TUR1 m.prectv72.lol /api/search/siyah%20beyaz/4F -> 200  2 krk 401 ms | []
-TUR1 a.prectv70.lol /api/movie/by/filtres/0/crea -> 200  50894 krk 420 ms | [{"id":11801,"type":"movie","title":"Soğuk Soygun - Mikaela","label":"Türkçe Dublaj","subl
-TUR1 a.prectv70.lol /api/channel/by/filtres/0/0/ -> 200  25153 krk 173 ms | [{"id":171,"title":"Bein Sports Haber","label":"CANLI","sublabel":"HD","description":"Yayı
-TUR1 a.prectv70.lol /api/search/siyah%20beyaz/4F -> 200  2 krk 202 ms | []
-Exception in NiceHttp: javax.net.ssl.SSLHandshakeException (certificate_unknown) PKIX path building failed: sun.security.provider.certpath.SunCertPathBuilderException: unable to find valid certification path to requested target
-TUR1 a.fast-prectvpanel.lol /api/movie/by/filtres/0/crea -> null HATA SSLHandshakeException: (certificate_unknown) PKIX path building failed: sun.security.provider.certpath.SunCertPat 0 krk 496 ms | 
-Exception in NiceHttp: javax.net.ssl.SSLHandshakeException (certificate_unknown) PKIX path building failed: sun.security.provider.certpath.SunCertPathBuilderException: unable to find valid certification path to requested target
-TUR1 a.fast-prectvpanel.lol /api/channel/by/filtres/0/0/ -> null HATA SSLHandshakeException: (certificate_unknown) PKIX path building failed: sun.security.provider.certpath.SunCertPat 0 krk 332 ms | 
-Exception in NiceHttp: javax.net.ssl.SSLHandshakeException (certificate_unknown) PKIX path building failed: sun.security.provider.certpath.SunCertPathBuilderException: unable to find valid certification path to requested target
-TUR1 a.fast-prectvpanel.lol /api/search/siyah%20beyaz/4F -> null HATA SSLHandshakeException: (certificate_unknown) PKIX path building failed: sun.security.provider.certpath.SunCertPat 0 krk 332 ms | 
-Exception in NiceHttp: java.net.UnknownHostException m.prectv49.lol: Name or service not known
-TUR1 m.prectv49.lol /api/movie/by/filtres/0/crea -> null HATA UnknownHostException: m.prectv49.lol: Name or service not known 0 krk 97 ms | 
-Exception in NiceHttp: java.net.UnknownHostException m.prectv49.lol
-TUR1 m.prectv49.lol /api/channel/by/filtres/0/0/ -> null HATA UnknownHostException: m.prectv49.lol 0 krk 1 ms | 
-Exception in NiceHttp: java.net.UnknownHostException m.prectv49.lol
-TUR1 m.prectv49.lol /api/search/siyah%20beyaz/4F -> null HATA UnknownHostException: m.prectv49.lol 0 krk 1 ms | 
-Exception in NiceHttp: java.net.UnknownHostException c.prectv30.sbs: Name or service not known
-TUR1 c.prectv30.sbs /api/movie/by/filtres/0/crea -> null HATA UnknownHostException: c.prectv30.sbs: Name or service not known 0 krk 46 ms | 
-Exception in NiceHttp: java.net.UnknownHostException c.prectv30.sbs
-TUR1 c.prectv30.sbs /api/channel/by/filtres/0/0/ -> null HATA UnknownHostException: c.prectv30.sbs 0 krk 2 ms | 
-Exception in NiceHttp: java.net.UnknownHostException c.prectv30.sbs
-TUR1 c.prectv30.sbs /api/search/siyah%20beyaz/4F -> null HATA UnknownHostException: c.prectv30.sbs 0 krk 0 ms | 
-Exception in NiceHttp: java.io.InterruptedIOException timeout
-TUR1 proxy.prectv68.lol /api/movie/by/filtres/0/crea -> null HATA InterruptedIOException: timeout 0 krk 12002 ms | 
-Exception in NiceHttp: java.io.InterruptedIOException timeout
-TUR1 proxy.prectv68.lol /api/channel/by/filtres/0/0/ -> null HATA InterruptedIOException: timeout 0 krk 12002 ms | 
-Exception in NiceHttp: java.io.InterruptedIOException timeout
-TUR1 proxy.prectv68.lol /api/search/siyah%20beyaz/4F -> null HATA InterruptedIOException: timeout 0 krk 12001 ms | 
+=== RecTV eklenti akışı ===
+    [D/RCTV] API adayları » https://a.psrectv80.xyz, https://m.prectv72.lol, https://a.prectv70.lol
+    [D/RCTV] API adresi » https://a.psrectv80.xyz
+KAT Son Filmler -> 30  | Soğuk Soygun - Mikaela Movie, Backrooms Movie | kilitli: 
+ LOAD Soğuk Soygun - Mikaela Movie bölüm=null  veri={"image":"https://a.psrectv80.xyz/uploads/jpg/4b804b2a0b6bb1b4d8e4753bb9063ae8.jpg","sources":[{"enc
+    [D/RCTV] veri id=11801 'Soğuk Soygun - Mikaela' kaynak=1
+    [D/RCTV] source » m3u8 » url=var enc=var » https://load.prectv63.lol/hls/5/cdn4644/CT9hMjpHHAAdPUBmvgRFuFkV2KogeF4627Urbw1g.mp4/index.m3u8?expires=1796104800&sig=OGg_ZWFm2X66fJDDL5zTTg
+ LINKS ok=true  adet=1 | RecTV - Türkçe Dublaj M3U8 https://load.prectv63.lol/hls/5/cdn4644/CT9hMjpHHAAdPUBmvgRFuFkV2KogeF
+   YAYIN eklenti https://load.prectv63.lol/hls/5/cdn4644/CT9hMjpHHAAdPUBmvgRFuFkV2KogeF4627Urbw1g.mp4/index.m3u8?expires=1796104800&sig=OGg_ZWFm2X66fJDDL5zTT -> 206  tip=application/vnd.apple.mpegurl son=https://load.prectv63.lol/hls/5/cdn4644/CT9hMjpHHAAdPUBmvgRFuFkV2KogeF4627Urbw1g.mp4/index.m3u8?expi | #EXTM3U #EXT-X-TARGETDURATION:6 #EXT-X-ALLOW-CACHE:YES #EXT-X-PLAYLIST-TYPE:VOD #EXT-X-VERSION:3 #EXT-X-MEDIA-SEQUENCE:1 #EXTINF:4.000, https://load.prectv63.lo
+KAT Son Diziler -> 30  | 18 Again TvSeries, Black Clover TvSeries | kilitli: 
+    [D/RCTV] dizi 11780 » 6 bölüm, kaynaksız 0
+ LOAD 18 Again TvSeries bölüm=6  veri=https://load.prectv63.lol/hls/5/cdn4644/1F72q0PUwMS9xCpUhmKBUwKM5y2XXbRSq4CUfb1E.mp4/index.m3u8?expi
+    [D/RCTV] data » https://load.prectv63.lol/hls/5/cdn4644/1F72q0PUwMS9xCpUhmKBUwKM5y2XXbRSq4CUfb1E.mp4/index.m3u8?expires=1796104800&sig=OGg_ZWFm2X66fJDDL5zTTg
+ LINKS ok=true  adet=1 | RecTV M3U8 https://load.prectv63.lol/hls/5/cdn4644/1F72q0PUwMS9xCpUhmKBUwKM5y2XXb
+   YAYIN eklenti https://load.prectv63.lol/hls/5/cdn4644/1F72q0PUwMS9xCpUhmKBUwKM5y2XXbRSq4CUfb1E.mp4/index.m3u8?expires=1796104800&sig=OGg_ZWFm2X66fJDDL5zTT -> 206  tip=application/vnd.apple.mpegurl son=https://load.prectv63.lol/hls/5/cdn4644/1F72q0PUwMS9xCpUhmKBUwKM5y2XXbRSq4CUfb1E.mp4/index.m3u8?expi | #EXTM3U #EXT-X-TARGETDURATION:6 #EXT-X-ALLOW-CACHE:YES #EXT-X-PLAYLIST-TYPE:VOD #EXT-X-VERSION:3 #EXT-X-MEDIA-SEQUENCE:1 #EXTINF:4.000, https://load.prectv63.lo
+KAT Canlı -> 30  | Bein Sports Haber Live, S Sport Plus (kilitli) Live | kilitli: S Sport Plus (kilitli), TABİİ SPOR (kilitli), Bein Sports 1 (kilitli), Bein Sports 2 (kilitli), Bein Sports 3 (kilitli), Bein Sports 4 (kilitli), Bein Sports 5 (kilitli), Bein Sports Max 1 (kilitli), Bein Sports Max 2 (kilitli)
+ KİLİTLİ LOAD S Sport Plus plot=🔒 Bu yayın RecTV uygulamasında yalnızca reklam izleyerek ya da premium üyelikle açılıyor. Sunucu yayın adresini vermedi
+    [D/RCTV] veri id=160 'S Sport Plus' kaynak=6
+    [D/RCTV] kaynak kilitli » S Sport Plus 1 » AD_UNLOCK_REQUIRED (uygulamada reklam/premium ile açılıyor)
+    [D/RCTV] kaynak kilitli » S Sport Plus 2 » AD_UNLOCK_REQUIRED (uygulamada reklam/premium ile açılıyor)
+    [D/RCTV] kaynak kilitli » S Sport Plus 3 » AD_UNLOCK_REQUIRED (uygulamada reklam/premium ile açılıyor)
+    [D/RCTV] kaynak kilitli » S Sport Plus 4 » AD_UNLOCK_REQUIRED (uygulamada reklam/premium ile açılıyor)
+    [D/RCTV] kaynak kilitli » S Sport Plus 5 » AD_UNLOCK_REQUIRED (uygulamada reklam/premium ile açılıyor)
+    [D/RCTV] kaynak kilitli » S Sport Plus 6 » AD_UNLOCK_REQUIRED (uygulamada reklam/premium ile açılıyor)
+    [D/RCTV] source » m3u8 » url=yok enc=yok » ÇÖZÜLEMEDİ
+    [D/RCTV] source » m3u8 » url=yok enc=yok » ÇÖZÜLEMEDİ
+    [D/RCTV] source » m3u8 » url=yok enc=yok » ÇÖZÜLEMEDİ
+    [D/RCTV] source » m3u8 » url=yok enc=yok » ÇÖZÜLEMEDİ
+    [D/RCTV] source » m3u8 » url=yok enc=yok » ÇÖZÜLEMEDİ
+    [D/RCTV] source » m3u8 » url=yok enc=yok » ÇÖZÜLEMEDİ
+ KİLİTLİ LINKS false 0
+ LOAD Bein Sports Haber Live bölüm=null  veri={"image":"https://a.psrectv80.xyz/uploads/jpg/5d797ae27f6978d25757aa54790f235c.jpg","website":"https
+    [D/RCTV] veri id=171 'Bein Sports Haber' kaynak=1
+    [D/RCTV] source » m3u8 » url=var enc=var » https://one.st23.lol/hls/bshaber/index.m3u8?expires=1796104800&sig=I54UhfnwbXlxK62wgprKaw
+ LINKS ok=true  adet=1 | RecTV - m3u8 M3U8 https://one.st23.lol/hls/bshaber/index.m3u8?expires=1796104800&sig=I54
+   YAYIN eklenti https://one.st23.lol/hls/bshaber/index.m3u8?expires=1796104800&sig=I54UhfnwbXlxK62wgprKaw -> 206  tip=application/vnd.apple.mpegurl son=https://one.st23.lol/hls/bshaber/index.m3u8?expires=1796104800&sig=I54UhfnwbXlxK62wgprKaw | #EXTM3U #EXT-X-VERSION:3 #EXT-X-MEDIA-SEQUENCE:3206 #EXT-X-TARGETDURATION:10 #EXTINF:10.000, 1796063876682.png #EXTINF:10.000, 1796063886691.png #EXTINF:10.000,
+    [W/RCTV] arama okunamadı » A JSONObject text must begin with '{' at 1 [character 2 line 1] » []
+ARAMA passing -> 0  | 
+    [W/RCTV] arama okunamadı » A JSONObject text must begin with '{' at 1 [character 2 line 1] » []
+ARAMA siyah beyaz -> 0  | 
 
 === BİTTİ ===
 
-BUILD SUCCESSFUL in 2m 40s
+BUILD SUCCESSFUL in 2m 38s
 2 actionable tasks: 2 executed
