@@ -1,0 +1,27 @@
+name: Senkron
+on:
+  push:
+    branches: [main]
+    paths: ['neo_sync.tgz']
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Aç ve uygula
+        run: |
+          tar xzf neo_sync.tgz --overwrite
+          rm -f neo_sync.tgz .github/workflows/Senkron.yml
+          git config user.name "NeO"
+          git config user.email "serkanturkoglu@gmail.com"
+          git add -A
+          CHANGED=$(git diff --cached --name-only)
+          if [ -n "$CHANGED" ]; then
+            MSG="DiziPalGuncel v9 SelcukFlix v7 Dizilla v20 — PlaybackRoot fix"
+            git commit -m "$MSG"
+            git push
+          fi
