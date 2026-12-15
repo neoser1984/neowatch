@@ -5,10 +5,13 @@ package com.neowatch
 import android.util.Log
 import org.jsoup.nodes.Element
 import com.lagradost.cloudstream3.*
+import com.lagradost.cloudstream3.network.CloudflareKiller
 import com.lagradost.cloudstream3.utils.*
 import com.lagradost.cloudstream3.LoadResponse.Companion.addActors
 import com.lagradost.cloudstream3.LoadResponse.Companion.addTrailer
 import com.fasterxml.jackson.annotation.JsonProperty
+import okhttp3.Interceptor
+import okhttp3.Response
 import org.jsoup.Jsoup
 
 class HDFilmCehennemi : MainAPI() {
@@ -18,6 +21,31 @@ class HDFilmCehennemi : MainAPI() {
     override var lang                 = "tr"
     override val hasQuickSearch       = true
     override val supportedTypes       = setOf(TvType.Movie, TvType.TvSeries)
+
+    // ! CloudFlare bypass
+    override var sequentialMainPage            = true
+    override var sequentialMainPageDelay        = 50L
+    override var sequentialMainPageScrollDelay  = 50L
+
+    private val cloudflareKiller by lazy { CloudflareKiller() }
+    private val interceptor      by lazy { CloudflareInterceptor(cloudflareKiller) }
+
+    class CloudflareInterceptor(private val cloudflareKiller: CloudflareKiller) : Interceptor {
+        override fun intercept(chain: Interceptor.Chain): Response {
+            val request  = chain.request()
+            val response = chain.proceed(request)
+            val doc      = Jsoup.parse(response.peekBody(1024 * 1024).string())
+
+            if (doc.select("title").text().contains("Checking your browser", ignoreCase = true)
+                || doc.select("title").text().contains("Just a moment", ignoreCase = true)
+                || doc.text().contains("Güvenlik taramasından geçiriliyorsunuz")
+            ) {
+                return cloudflareKiller.intercept(chain)
+            }
+
+            return response
+        }
+    }
 
     override val mainPage = mainPageOf(
         mainUrl to "Yeni Eklenen Filmler",
@@ -39,8 +67,9 @@ class HDFilmCehennemi : MainAPI() {
     override suspend fun getMainPage(page: Int, request: MainPageRequest): HomePageResponse {
         if (page > 1) return newHomePageResponse(request.name, emptyList(), hasNext = false)
 
-        val document = app.get(request.data, referer = "${mainUrl}/").document
+        val document = app.get(request.data, referer = "${mainUrl}/", interceptor = interceptor).document
         val home     = document.select("div.section-content a.poster").mapNotNull { it.toSearchResult() }
+        Log.d("HDCH", "ana sayfa '${request.name}': ${home.size} öğe")
 
         return newHomePageResponse(request.name, home, hasNext = false)
     }
@@ -64,7 +93,8 @@ class HDFilmCehennemi : MainAPI() {
             "${mainUrl}/search",
             params  = mapOf("q" to query),
             referer = "${mainUrl}/",
-            headers = mapOf("X-Requested-With" to "fetch")
+            headers = mapOf("X-Requested-With" to "fetch"),
+            interceptor = interceptor
         ).parsedSafe<Results>() ?: return emptyList()
         val searchResults = mutableListOf<SearchResponse>()
 
@@ -89,7 +119,7 @@ class HDFilmCehennemi : MainAPI() {
     }
 
     override suspend fun load(url: String): LoadResponse? {
-        val document = app.get(url).document
+        val document = app.get(url, interceptor = interceptor).document
 
         val title       = document.selectFirst("h1.section-title")?.text()?.substringBefore(" izle")?.trim() ?: return null
         val poster      = fixUrlNull(document.select("aside.post-info-poster img.lazyload").lastOrNull()?.attr("data-src"))
@@ -155,7 +185,7 @@ class HDFilmCehennemi : MainAPI() {
 
     override suspend fun loadLinks(data: String, isCasting: Boolean, subtitleCallback: (SubtitleFile) -> Unit, callback: (ExtractorLink) -> Unit ): Boolean {
         Log.d("HDCH", "data » $data")
-        val document = app.get(data, referer = "${mainUrl}/").document
+        val document = app.get(data, referer = "${mainUrl}/", interceptor = interceptor).document
         var bulundu  = false
 
         document.select("div.alternative-links").forEach { element ->
@@ -171,7 +201,8 @@ class HDFilmCehennemi : MainAPI() {
                         "Content-Type"     to "application/json",
                         "X-Requested-With" to "fetch"
                     ),
-                    referer = data
+                    referer = data,
+                    interceptor = interceptor
                 ).text
 
                 val iframe = Regex("""data-src=\\"([^"]+)""").find(apiGet)?.groupValues?.get(1)?.replace("\\", "") ?: return@forEach
