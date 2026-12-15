@@ -156,12 +156,18 @@ class Dizilla : MainAPI() {
 
         iframes.forEach { iframe ->
             Log.d("DZL", "iframe » $iframe")
+            // Önce ContentXGenel dene; bulamazsa loadExtractor'a düş.
+            val toplanan = mutableListOf<ExtractorLink>()
             runCatching {
-                if (ContentXGenel.uygunMu(iframe)) {
-                    ContentXGenel().getUrl(iframe, "${mainUrl}/", subtitleCallback, callback)
-                } else {
+                ContentXGenel().getUrl(iframe, "${mainUrl}/", subtitleCallback) { toplanan.add(it) }
+            }.onFailure { Log.w("DZL", "ContentXGenel hatası » ${it.message}") }
+
+            if (toplanan.isEmpty()) {
+                runCatching {
                     loadExtractor(iframe, "${mainUrl}/", subtitleCallback, callback)
                 }
+            } else {
+                toplanan.forEach { callback(it) }
             }
         }
 
