@@ -1,0 +1,31 @@
+name: Senkron
+
+on:
+  push:
+    branches: [ main ]
+    paths: [ 'neo_sync.tgz' ]
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Arsivi ac
+        run: |
+          tar xzf neo_sync.tgz
+          rm -f neo_sync.tgz
+
+      - name: Commit ve push
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet && echo "Degisiklik yok" && exit 0
+          git commit -m "HDFilmCehennemi v23 — CF timeout + PlaybackRoot fix"
+          git push
