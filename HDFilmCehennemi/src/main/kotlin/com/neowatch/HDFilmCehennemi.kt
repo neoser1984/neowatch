@@ -48,20 +48,16 @@ class HDFilmCehennemi : MainAPI() {
     }
 
     override val mainPage = mainPageOf(
-        mainUrl to "Yeni Eklenen Filmler",
-        "${mainUrl}/yabancidiziizle-5"                    to "Yeni Eklenen Diziler",
-        "${mainUrl}/category/tavsiye-filmler-izle3"       to "Tavsiye Filmler",
-        "${mainUrl}/imdb-7-puan-uzeri-filmler-2"          to "IMDB 7+ Filmler",
-        "${mainUrl}/en-cok-yorumlananlar-1"               to "En Çok Yorumlananlar",
-        "${mainUrl}/en-cok-begenilen-filmleri-izle"       to "En Çok Beğenilenler",
-        "${mainUrl}/tur/aile-filmleri-izleyin-6"          to "Aile Filmleri",
-        "${mainUrl}/tur/aksiyon-filmleri-izleyin-8"       to "Aksiyon Filmleri",
-        "${mainUrl}/tur/animasyon-filmlerini-izleyin-4"   to "Animasyon Filmleri",
-        "${mainUrl}/tur/belgesel-filmlerini-izle-1"       to "Belgesel Filmleri",
-        "${mainUrl}/tur/bilim-kurgu-filmlerini-izleyin-2" to "Bilim Kurgu Filmleri",
-        "${mainUrl}/tur/komedi-filmlerini-izleyin-1"      to "Komedi Filmleri",
-        "${mainUrl}/tur/korku-filmlerini-izle-9"         to "Korku Filmleri",
-        "${mainUrl}/tur/romantik-filmleri-izle-1"         to "Romantik Filmleri"
+        mainUrl                                              to "Yeni Eklenen Filmler",
+        "${mainUrl}/yabancidiziizle-17/"                     to "Yeni Eklenen Diziler",
+        "${mainUrl}/category/tavsiye-filmler-izle2/"         to "Tavsiye Filmler",
+        "${mainUrl}/imdb-7-puan-uzeri-filmler-4/"            to "IMDB 7+ Filmler",
+        "${mainUrl}/en-cok-yorumlananlar-4/"                 to "En Çok Yorumlananlar",
+        "${mainUrl}/en-cok-begenilen-filmleri-izle-5/"       to "En Çok Beğenilenler",
+        "${mainUrl}/tur/aksiyon-filmleri-izleyin-9/"         to "Aksiyon Filmleri",
+        "${mainUrl}/tur/bilim-kurgu-filmlerini-izleyin-9/"   to "Bilim Kurgu Filmleri",
+        "${mainUrl}/tur/komedi-filmlerini-izleyin-3/"        to "Komedi Filmleri",
+        "${mainUrl}/tur/korku-filmlerini-izle-12/"           to "Korku Filmleri"
     )
 
     override suspend fun getMainPage(page: Int, request: MainPageRequest): HomePageResponse {
@@ -209,13 +205,23 @@ class HDFilmCehennemi : MainAPI() {
                 Log.d("HDCH", "$source » $videoID » $iframe")
                 bulundu = true
 
-                runCatching {
-                    if (iframe.contains("/video/embed/") || iframe.contains("/rplayer/") || iframe.contains("/playerr/")) {
-                        GizliJsOynatici().getUrl(iframe, "${mainUrl}/", subtitleCallback, callback)
-                    } else {
-                        loadExtractor(iframe, "${mainUrl}/", subtitleCallback, callback)
-                    }
+                // Linkleri önce mutableList'e topla; bozuk PlaybackRoot çıkarıcısı
+                // patlasa bile daha önce toplanan (ör. RapidVid) linkler korunur.
+                val toplanan = mutableListOf<ExtractorLink>()
+
+                if (iframe.contains("/video/embed/") || iframe.contains("/rplayer/") || iframe.contains("/playerr/")) {
+                    runCatching {
+                        GizliJsOynatici().getUrl(iframe, "${mainUrl}/", subtitleCallback) { toplanan.add(it) }
+                    }.onFailure { Log.w("HDCH", "GizliJs hatası » ${it.message}") }
                 }
+
+                if (toplanan.isEmpty()) {
+                    runCatching {
+                        loadExtractor(iframe, "${mainUrl}/", subtitleCallback) { toplanan.add(it) }
+                    }.onFailure { Log.w("HDCH", "loadExtractor hatası » ${it.message}") }
+                }
+
+                toplanan.forEach { callback(it) }
             }
         }
 
