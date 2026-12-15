@@ -220,14 +220,17 @@ class SelcukFlix : MainAPI() {
             Log.d("SCF", "iframe » $etiket » $iframe")
             val ek = etiket?.trim()?.ifBlank { null }
 
+            // Önce ContentXGenel dene; bulamazsa loadExtractor'a düş.
             val toplanan = mutableListOf<ExtractorLink>()
             runCatching {
-                if (ContentXGenel.uygunMu(iframe)) {
-                    ContentXGenel().getUrl(iframe, "${mainUrl}/", subtitleCallback) { toplanan.add(it) }
-                } else {
+                ContentXGenel().getUrl(iframe, "${mainUrl}/", subtitleCallback) { toplanan.add(it) }
+            }.onFailure { Log.w("SCF", "ContentXGenel hatası » ${it.message}") }
+
+            if (toplanan.isEmpty()) {
+                runCatching {
                     loadExtractor(iframe, "${mainUrl}/", subtitleCallback) { toplanan.add(it) }
-                }
-            }.onFailure { Log.w("SCF", "oynatıcı hatası » ${it.message}") }
+                }.onFailure { Log.w("SCF", "loadExtractor hatası » ${it.message}") }
+            }
 
             for (link in toplanan) {
                 bulundu = true

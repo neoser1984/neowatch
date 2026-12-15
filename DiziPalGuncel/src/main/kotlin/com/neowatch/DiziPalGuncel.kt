@@ -219,14 +219,18 @@ class DiziPalGuncel : MainAPI() {
             Log.d("DZPG", "iframe » $etiket » $iframe")
             val ek = etiket?.substringAfter("·")?.trim()?.ifBlank { null }
 
+            // Önce ContentXGenel dene (NP_CONFIG / openPlayer / file); bulamazsa loadExtractor'a düş.
+            // Böylece bozuk yerleşik Pichive/PlaybackRoot çıkarıcısına düşme riski ortadan kalkar.
             val toplanan = mutableListOf<ExtractorLink>()
             runCatching {
-                if (ContentXGenel.uygunMu(iframe)) {
-                    ContentXGenel().getUrl(iframe, "${mainUrl}/", subtitleCallback) { toplanan.add(it) }
-                } else {
+                ContentXGenel().getUrl(iframe, "${mainUrl}/", subtitleCallback) { toplanan.add(it) }
+            }.onFailure { Log.w("DZPG", "ContentXGenel hatası » ${it.message}") }
+
+            if (toplanan.isEmpty()) {
+                runCatching {
                     loadExtractor(iframe, "${mainUrl}/", subtitleCallback) { toplanan.add(it) }
-                }
-            }.onFailure { Log.w("DZPG", "oynatıcı hatası » ${it.message}") }
+                }.onFailure { Log.w("DZPG", "loadExtractor hatası » ${it.message}") }
+            }
 
             for (link in toplanan) {
                 bulundu = true
