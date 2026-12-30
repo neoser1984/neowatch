@@ -15,7 +15,7 @@ import okhttp3.Response
 import org.jsoup.Jsoup
 
 class HDFilmCehennemi : MainAPI() {
-    override var mainUrl              = "https://www.hdfilmcehennemi.nl"
+    override var mainUrl              = "https://www.hdfilmcehennemi.is"
     override var name                 = "HDFilmCehennemi"
     override val hasMainPage          = true
     override var lang                 = "tr"
