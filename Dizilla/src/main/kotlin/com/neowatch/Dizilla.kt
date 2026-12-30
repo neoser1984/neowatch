@@ -13,7 +13,7 @@ import javax.crypto.spec.IvParameterSpec
 import javax.crypto.spec.SecretKeySpec
 
 class Dizilla : MainAPI() {
-    override var mainUrl              = "https://dizilla.now"
+    override var mainUrl              = "https://dizilla.so"
     override var name                 = "Dizilla"
     override val hasMainPage          = true
     override var lang                 = "tr"
