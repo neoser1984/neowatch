@@ -1,0 +1,38 @@
+name: Senkron
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'neo_sync.tgz'
+
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: "senkron"
+  cancel-in-progress: true
+
+jobs:
+  senkron:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Çıkar ve uygula
+        run: |
+          if [ -f neo_sync.tgz ]; then
+            tar xzf neo_sync.tgz --overwrite
+            rm -f neo_sync.tgz
+          fi
+
+      - name: Commit ve Push
+        run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet && echo "Değişiklik yok" && exit 0
+          git commit -m "DiziBal v2: dizibal.org → dizibal.icu"
+          git push
